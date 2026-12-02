@@ -56,13 +56,13 @@ void BattlePhase::Init(void)
 
 void BattlePhase::Update(void)
 {
-	// 敵の更新
+	//敵の更新
 	if (enemy_)
 	{
 		enemy_->Update();
 	}
 
-	// ダメージフラッシュの更新
+	//ダメージフラッシュの更新
 	if (damageFlashTimer_ > 0.0f)
 	{
 		damageFlashTimer_ -= 1.0f / 60.0f;
@@ -73,7 +73,7 @@ void BattlePhase::Update(void)
 		}
 	}
 
-	// バトルフェーズの更新
+	//バトルフェーズの更新
 	switch (battlePhase_)
 	{
 	case BattlePhase::COMMAND_SELECT:
@@ -102,7 +102,7 @@ void BattlePhase::Draw(void)
 
 	DrawGraph(0, 0, battleImage_, true);
 
-	// メッセージボックスの描画
+	//メッセージボックスの描画
 	int winX = 100, winY = 360, winW = 600, winH = 180;
 
 	//DrawMultilineText(275, 700, currentMessage_, GetColor(255, 255, 255), 24);
@@ -163,10 +163,10 @@ void BattlePhase::SpawnEnemy()
 {
 	Enemy::TYPE type;
 
-	// 現在のWave数
+	//現在のWave数
 	int wave = gameScene_.GetWaveCount();
 
-	// ストーリーモード
+	//ストーリーモード
 	if (gameScene_.IsStory())
 	{
 		switch (wave)
@@ -203,18 +203,18 @@ void BattlePhase::SpawnEnemy()
 	// バトルモード
 	else
 	{
-		// Wave 1：カエル
+		//Wave 1：カエル
 		if (wave == 1)
 		{
 			type = Enemy::TYPE::FROG;
 			gameScene_.SetEnemyUsed(0);
 		}
-		// Wave 5：ボス
+		//Wave 5：ボス
 		else if (wave == 5)
 		{
 			type = Enemy::TYPE::DEVIL;
 		}
-		// Wave 2～4：重複なしでランダム
+		//Wave 2～4：重複なしでランダム
 		else
 		{
 			int index;
@@ -257,23 +257,23 @@ void BattlePhase::SpawnEnemy()
 
 void BattlePhase::UpdateCommandSelect(void)
 {
-	// コマンド選択の更新
-	if (ins_.IsTrgDown(KEY_INPUT_RIGHT))
+	//コマンド選択の更新
+	if (ins_.IsTrgDown(KEY_INPUT_RIGHT)||ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DG_RIGHT))
 	{
 		selectedIndex_ = (selectedIndex_ + 1) % MAX_COMMANDS;
-		// カーソル移動
+		//カーソル移動
 		SoundManager::GetInstance().Play(SoundManager::SRC::CURSOR_SE, Sound::TIMES::FORCE_ONCE);
 	}
-	else if(ins_.IsTrgDown(KEY_INPUT_LEFT))
+	else if (ins_.IsTrgDown(KEY_INPUT_LEFT)|| ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DG_LEFT))
 	{
 		selectedIndex_ = (selectedIndex_ - 1 + MAX_COMMANDS) % MAX_COMMANDS;
-		// カーソル移動
+		//カーソル移動
 		SoundManager::GetInstance().Play(SoundManager::SRC::CURSOR_SE, Sound::TIMES::FORCE_ONCE);
 	}
 
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN)||ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
-		// コマンド選択の決定
+		//コマンド選択の決定
 		if (selectedIndex_ == 0)
 		{
 			commandType_ = ATTACK;
@@ -291,7 +291,7 @@ void BattlePhase::UpdateCommandSelect(void)
 			battlePhase_ = PLAYER_TURN;
 		}
 
-		// 決定音再生
+		//決定音再生
 		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
 
 		selectedIndex_ = 0;
@@ -316,30 +316,30 @@ void BattlePhase::UpdatePlayerTurn(void)
 
 void BattlePhase::UpdateEnemyTurn(void)
 {
-	// 敵のターンの更新
+	//敵のターンの更新
 	if (actionGauge_.IsMoving())
 	{
 		float deltaTime = 1.0f / 60.0f;
 		actionGauge_.Update(deltaTime);
 
-		if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+		if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 		{
-			// ボタンが押された
+			//ボタンが押された
 			GaugeState state = actionGauge_.PressButton();
 
-			// 結果を取得
+			//結果を取得
 			float rate = ActionGauge::GetResultRate(state);
 
-			// 防御
+			//防御
 			player_->Defense(rate);
 
-			// プレイヤーのHPを取得
+			//プレイヤーのHPを取得
 			int beforeHP = player_->GetHP();
 
-			// 敵の攻撃を受ける
+			//敵の攻撃を受ける
 			player_->Damage(enemy_->GetATK());
 
-			// プレイヤーのHPを取得
+			//プレイヤーのHPを取得
 			int afterHP = player_->GetHP();
 
 			int damage = beforeHP - afterHP;
@@ -355,10 +355,10 @@ void BattlePhase::UpdateEnemyTurn(void)
 				SoundManager::GetInstance().Play(SoundManager::SRC::PARRY_SE,Sound::TIMES::FORCE_ONCE);
 			}
 		}
-		// ボタンが押されなかった場合
+		//ボタンが押されなかった場合
 		else if (!actionGauge_.IsMoving())
 		{
-			// 防御を無効化
+			//防御を無効化
 			player_->Defense(0.0f);
 
 			int beforeHP = player_->GetHP();
@@ -375,10 +375,10 @@ void BattlePhase::UpdateEnemyTurn(void)
 			SoundManager::GetInstance().Play(SoundManager::SRC::CRITICALATTACK_SE,Sound::TIMES::FORCE_ONCE);
 		}
 	}
-	// ボタンが押されなかった場合
+	//ボタンが押されなかった場合
 	else
 	{
-		if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+		if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 		{
 			battleTurnCnt_++;
 
@@ -392,19 +392,20 @@ void BattlePhase::UpdateEnemyTurn(void)
 void BattlePhase::UpdateBattleEnd(void)
 {
 	comboCount_ = 0;//コンボ回数をリセット
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
 		//if(ストーリーモードかどうか)
 		if (gameScene_.IsStory())
 		{
 			gameScene_.ChangePhase(GameScene::QUEST_PHASE::PHASE_STORY);
 
-			// 決定音再生
+			//決定音再生
 			SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
 		}
 		else
 		{
-			// Wave 5の通常敵
+			//Wave 5の通常敵
 			if (gameScene_.GetWaveCount() >= 5)
 			{
 				SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::CLEAR);
@@ -423,7 +424,7 @@ void BattlePhase::UpdateBattleEnd(void)
 
 void BattlePhase::DrawCommandSelect(void)
 {
-	// コマンド選択の描画
+	//コマンド選択の描画
 	DrawGraph(ARROW_POS_X + ARROW_OFFSET * selectedIndex_, ARROW_POS_Y, cursorImage_, true);
 	DrawGraph(GameScene::COMMAND_ATTACK_X, GameScene::COMMAND_MENU_Y, attackImage_, true);
 	DrawGraph(GameScene::COMMAND_TALK_X, GameScene::COMMAND_MENU_Y, talkImage_, true);
@@ -432,14 +433,14 @@ void BattlePhase::DrawCommandSelect(void)
 
 void BattlePhase::DrawPlayerTurn(void)
 {
-	// プレイヤーのターンの描画
+	//プレイヤーのターンの描画
 	DrawString(100, 130, "プレイヤーのターン",0xFFFFFF);
 	DrawFormatString(100, GameScene::COMMAND_MENU_Y, 0xFFFFFF, "CommandType: %d", commandType_);
 }
 
 void BattlePhase::DrawEnemyTurn(void)
 {
-	// 敵のターンの描画
+	//敵のターンの描画
 	DrawString(100, 130, "敵のターン", 0xFFFFFF);
 }
 
@@ -458,7 +459,7 @@ void BattlePhase::DrawMultilineText(int x, int y, const std::string& text, unsig
 
 void BattlePhase::ProsesSelectAttack(void)
 {
-	// 敵が倒された場合は戦闘終了
+	//敵が倒された場合は戦闘終了
 	if (enemy_->IsDead())
 	{
 		gameScene_.RecordBattleResult(GameScene::BATTLE_RESULT::RESULT_ATTACK);
@@ -468,7 +469,7 @@ void BattlePhase::ProsesSelectAttack(void)
 		return;
 	}
 
-	// 攻撃のステップに応じた処理
+	//攻撃のステップに応じた処理
 	switch (attackStep_)
 	{
 	case AttackStep::MOVING_GAUGE:
@@ -483,7 +484,7 @@ void BattlePhase::ProsesSelectAttack(void)
 
 void BattlePhase::ProsesSelectTalk(void)
 {
-	// 話すコマンドのステップに応じた処理
+	//話すコマンドのステップに応じた処理
 	switch (talkStep_)
 	{
 	case TalkStep::SELECT_TALK:
@@ -498,12 +499,12 @@ void BattlePhase::ProsesSelectTalk(void)
 
 void BattlePhase::ProsesSelectRun(void)
 {
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
-		// ターンが経過するごとに逃げられる確率が変わる
+		//ターンが経過するごとに逃げられる確率が変わる
 		int runRate = RUN_SUCCESS_RATE + (battleTurnCnt_ * 5);
 
-		// 逃走成功判定（成功時）
+		//逃走成功判定（成功時）
 		if (runRate <= GetRand(99))
 		{
 			currentMessage_ = gameScene_.getMessage(enemy_->GetName(), "ON_ESCAPE");
@@ -514,27 +515,27 @@ void BattlePhase::ProsesSelectRun(void)
 			SoundManager::GetInstance().Stop(SoundManager::SRC::GAME_BGM);
 			battlePhase_ = BATTLE_END;
 		}
-		// 失敗時
+		//失敗時
 		else
 		{
 			actionGauge_.Start(enemy_->GetGaugeGoodWidth(), enemy_->GetGaugeGreatWidth(), enemy_->GetGaugePerfectWidth());
 			battlePhase_ = ENEMY_TURN;
 		}
 
-		// 決定音
+		//決定音
 		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
 	}
 }
 
-// バーが動いている間の処理
+//バーが動いている間の処理
 void BattlePhase::ProcessAttackGaugeInput(void)
 {
 
 	if (actionGauge_.IsMoving())
 	{
-		if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+		if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 		{
-			// ボタンが押された場合
+			//ボタンが押された場合
 			++comboCount_;//連続成功回数を増やす
 			GaugeState state = actionGauge_.PressButton();
 			float rate = ActionGauge::GetResultRate(state);
@@ -545,7 +546,7 @@ void BattlePhase::ProcessAttackGaugeInput(void)
 			if (power > 0)
 			{
 				SoundManager::GetInstance().Play(SoundManager::SRC::ATTACK_SE, Sound::TIMES::FORCE_ONCE);
-				DamageTalk(); // ダメージに応じたセリフをセット
+				DamageTalk(); //ダメージに応じたセリフをセット
 			}
 			else
 			{
@@ -554,7 +555,7 @@ void BattlePhase::ProcessAttackGaugeInput(void)
 				currentMessage_ = "攻撃を外した！";
 			}
 
-			// 次のステップ（メッセージ確認待ち）へ移行
+			//次のステップ（メッセージ確認待ち）へ移行
 			attackStep_ = AttackStep::WAIT_FOR_MESSAGE;
 		}
 		else
@@ -566,14 +567,14 @@ void BattlePhase::ProcessAttackGaugeInput(void)
 			//Updateした結果、もしバーが端まで到達して自動で停止していた場合！
 			if (!actionGauge_.IsMoving())
 			{
-				// 自動的に「ミス（未操作）」としてダメージ0の処理を行う
+				//自動的に「ミス（未操作）」としてダメージ0の処理を行う
 				int power = 0;
 				enemy_->Damage(power);
 				comboCount_ = 0; //コンボ回数をリセット
 
 				SoundManager::GetInstance().Play(SoundManager::SRC::MISS_SE, Sound::TIMES::FORCE_ONCE);
 
-				// 自動的に次のステップ（メッセージ確認待ち）へ進む！
+				//自動的に次のステップ（メッセージ確認待ち）へ進む！
 				attackStep_ = AttackStep::WAIT_FOR_MESSAGE;
 			}
 		}
@@ -583,11 +584,11 @@ void BattlePhase::ProcessAttackGaugeInput(void)
 //バーが動いている間の処理
 void BattlePhase::ProcessAttackMessageWait(void)
 {
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
 		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
 
-		// 撃破していた場合は戦闘終了へ
+		//撃破していた場合は戦闘終了へ
 		if (enemy_->IsDead())
 		{
 			gameScene_.RecordBattleResult(GameScene::BATTLE_RESULT::RESULT_ATTACK);
@@ -641,7 +642,7 @@ void BattlePhase::ProcessTalkExecution(void)
 // 話すコマンドのセリフ確認後の処理
 void BattlePhase::ProcessTalkMessageWait(void)
 {
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
 		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
 

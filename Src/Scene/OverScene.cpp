@@ -38,6 +38,9 @@ void OverScene::Update(void)
 		ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DG_UP) ||
 		ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DG_DOWN))
 	{
+		//ÉJÅ[É\Éãâπ
+		SoundManager::GetInstance().Play(SoundManager::SRC::CURSOR_SE, Sound::TIMES::FORCE_ONCE);
+
 		selectIndex_ = 1 - selectIndex_;	//0Ç∆1ÇîΩì]Ç≥ÇπÇÈ
 		if (selectIndex_ == 0)
 		{

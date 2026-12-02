@@ -251,9 +251,8 @@ void StoryPhase::OnReturnFromBattle(GameScene::BATTLE_RESULT result)
 void StoryPhase::UpdateMainStory(void)
 {
 	// Enterキーが押されたらテキストを送る
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
-
 		// 決定音
 		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
 
@@ -335,16 +334,21 @@ void StoryPhase::UpdateMainStory(void)
 
 void StoryPhase::UpdateSelectRoute(void)
 {
-	if (ins_.IsTrgDown(KEY_INPUT_UP))
+	if (ins_.IsTrgDown(KEY_INPUT_UP)||ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DG_UP))
 	{
 		selectCursor_ = (selectCursor_ - 1 + static_cast<int>(choiceList_.size())) % static_cast<int>(choiceList_.size());
+		//カーソル音
+		SoundManager::GetInstance().Play(SoundManager::SRC::CURSOR_SE, Sound::TIMES::FORCE_ONCE);
 	}
-	else if (ins_.IsTrgDown(KEY_INPUT_DOWN))
+	else if (ins_.IsTrgDown(KEY_INPUT_DOWN)||ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DG_DOWN))
 	{
 		selectCursor_ = (selectCursor_ + 1) % static_cast<int>(choiceList_.size());
+		//カーソル音
+		SoundManager::GetInstance().Play(SoundManager::SRC::CURSOR_SE, Sound::TIMES::FORCE_ONCE);
 	}
 
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN) && !choiceList_.empty())
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN) 
+		&& !choiceList_.empty())
 	{
 		std::string targetTag = choiceList_[selectCursor_].targetTag;
 		if (targetTag == "CHOICE_LEFT")
@@ -356,6 +360,9 @@ void StoryPhase::UpdateSelectRoute(void)
 			targetTag = "CHOICE_TO_RIGHT";
 		}
 
+		//決定音
+		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
+
 		storyPhase_ = perPhase_;
 		JumpToTag(targetTag);
 	}
@@ -364,8 +371,11 @@ void StoryPhase::UpdateSelectRoute(void)
 void StoryPhase::UpdateEnding(void)
 {
 	// Enterキーが押されたらエンディングのテキストを進める
-	if (ins_.IsTrgDown(KEY_INPUT_RETURN))
+	if (ins_.IsTrgDown(KEY_INPUT_RETURN) || ins_.IsPadBtnTrgDown(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN))
 	{
+		// 決定音
+		SoundManager::GetInstance().Play(SoundManager::SRC::SELECT_SE, Sound::TIMES::FORCE_ONCE);
+
 		if (currentLineIndex_ < dialogueList_.size())
 		{
 			std::string tag = dialogueList_[currentLineIndex_].eventTag;
@@ -405,6 +415,7 @@ void StoryPhase::UpdateEnding(void)
 				gameScene_.NextWave();
 				gameScene_.StartNextBattle();
 				gameScene_.ChangePhase(GameScene::QUEST_PHASE::PHASE_BATTLE);
+				SoundManager::GetInstance().Stop(SoundManager::SRC::STORY_BGM);
 				return;
 			}
 			else if (tag == "BAD_END")
