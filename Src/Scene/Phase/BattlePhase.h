@@ -52,6 +52,18 @@ public:
 	const float COMBO_BONUS = 0.2f;				//コンボ成功時の倍率上昇値
 	const float MAX_COMBO = 2.0f;				//コンボの最大倍率
 
+	static constexpr int EFFECT_NUM = 5;		//画像の分割総数
+	static constexpr int NUM_X = 5;				//X方向の分割数
+	static constexpr int NUM_Y = 1;				//Y方向の分割数
+
+	static constexpr int EFFECT_WIDTH = 240;	//攻撃エフェクトの幅
+	static constexpr int EFFECT_HEIGHT = 240;	//攻撃エフェクトの高さ
+
+	static constexpr float EFFECT_SPEED = 0.2f;	//攻撃エフェクトのアニメーション速度
+
+	static constexpr int EFFECT_POS_X = 500;	//攻撃エフェクトの表示位置X
+	static constexpr int EFFECT_POS_Y = 100;	//攻撃エフェクトの表示位置Y
+
 	BattlePhase(GameScene& gameScene);
 	~BattlePhase();
 	void Init(void)override;
@@ -74,6 +86,8 @@ private:
 
 	AttackStep attackStep_ = AttackStep::MOVING_GAUGE;	//攻撃フェーズの中の細かいステップ
 	TalkStep talkStep_ = TalkStep::SELECT_TALK;			//話すフェーズの中の細かいステップ
+
+	float deltaTime_ = SceneManager::GetInstance().GetDeltaTime();
 
 	bool isBarActive_ = false;		//アクションゲージが動いているかどうか
 
@@ -100,6 +114,14 @@ private:
 	int attackImage_;				//攻撃画像
 	int talkImage_;					//会話画像
 	int escapeImage_;				//逃走画像
+
+	const float ATTACK_EFFECT_DURATION = 0.36f;
+
+	int attackEffect_[5];			//攻撃エフェクト画像
+	float stepAnim_ = 0.0f;			//攻撃エフェクトのアニメーション用のステップ
+	int effectIndex_ = 0;			//攻撃エフェクトのインデックス
+	float effectTimer_ = 0;			//攻撃エフェクトのタイマー
+	bool isHit_ = false;			//攻撃がヒットしたかどうか
 
 	void UpdateCommandSelect(void);	//コマンド選択の更新処理
 	void UpdatePlayerTurn(void);	//プレイヤーのターンの更新処理
