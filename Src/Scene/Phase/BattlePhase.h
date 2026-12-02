@@ -117,7 +117,7 @@ private:
 	int talkImage_;					//会話画像
 	int escapeImage_;				//逃走画像
 
-	const float ATTACK_EFFECT_DURATION = 0.36f;
+	const float ATTACK_EFFECT_DURATION = 0.30f;
 
 	int attackEffect_[5];			//攻撃エフェクト画像
 	float stepAnim_ = 0.0f;			//攻撃エフェクトのアニメーション用のステップ
