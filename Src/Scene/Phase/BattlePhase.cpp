@@ -5,6 +5,7 @@
 #include "../../Manager/ResourceManager.h"
 #include "../../Manager/SoundManager.h"
 #include "../../Manager/SceneManager.h"
+#include "../../Utility/AsoUtility.h"
 #include "../GameScene.h"
 #include "../../Object/Player.h"
 #include "../../Object/Enemy.h"
@@ -52,6 +53,8 @@ void BattlePhase::Init(void)
 	attackImage_ = ResourceManager::GetInstance().Load(ResourceManager::SRC::COMMAND_ATTACK).handleId_;
 	talkImage_ = ResourceManager::GetInstance().Load(ResourceManager::SRC::COMMAND_TALK).handleId_;
 	escapeImage_ = ResourceManager::GetInstance().Load(ResourceManager::SRC::COMMAND_ESCAPE).handleId_;
+
+	LoadDivGraph("Data/Effect/AttackEffect.png", EFFECT_NUM, NUM_X, NUM_Y, EFFECT_WIDTH, EFFECT_HEIGHT, &attackEffect_[0]);
 }
 
 void BattlePhase::Update(void)
@@ -70,6 +73,17 @@ void BattlePhase::Update(void)
 		if (damageFlashTimer_ < 0.0f)
 		{
 			damageFlashTimer_ = 0.0f;
+		}
+	}
+
+	//attackEffectの更新
+	if (effectTimer_ > 0.0f)
+	{
+		effectTimer_ -= deltaTime_;
+
+		if (effectTimer_ < 0.0f)
+		{
+			effectTimer_ = 0.0f;
 		}
 	}
 
@@ -151,6 +165,13 @@ void BattlePhase::Draw(void)
 		DrawBox(0,0,screenWidth,screenHeight,GetColor(255, 0, 0),TRUE);
 
 		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	}
+
+	if(effectTimer_ > 0.0f)
+	{
+		stepAnim_ += EFFECT_SPEED;
+		effectIndex_ = AsoUtility::Round(stepAnim_) % EFFECT_NUM;
+		DrawGraph(EFFECT_POS_X, EFFECT_POS_Y, attackEffect_[effectIndex_], true);
 	}
 }
 
@@ -544,6 +565,9 @@ void BattlePhase::ProcessAttackGaugeInput(void)
 
 			if (power > 0)
 			{
+				effectTimer_ = ATTACK_EFFECT_DURATION;
+				stepAnim_ = 0.0f;
+				effectIndex_ = 0;
 				SoundManager::GetInstance().Play(SoundManager::SRC::ATTACK_SE, Sound::TIMES::FORCE_ONCE);
 				DamageTalk(); // ダメージに応じたセリフをセット
 			}
