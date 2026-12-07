@@ -1,4 +1,7 @@
 #pragma once
+#include <map>
+#include <string>
+#include <vector>
 #include "PhaseBase.h"
 #include "../GameScene.h"
 
@@ -31,15 +34,19 @@ public:
 	//ストーリーのデータ構造体
 	struct DialogueData
 	{
-		std::string speaker;  // 話者
-		std::string message;  // メッセージ
-		std::string eventTag; // イベントタグ
+		std::string speaker;          //話者
+		std::string message;          //メッセージ
+		std::string eventTag;         //イベントタグ
+		int charaHandle = -1;         //事前解決した立ち絵ハンドル
+		int charaDrawX = 0;           //事前計算したX座標
+		int charaDrawY = 0;           //事前計算したY座標
 	};
 
+	//選択肢のデータ構造体
 	struct ChoiceData
 	{
-		std::string text;       // 選択肢のテキスト
-		std::string targetTag;  // 選んだときのジャンプ先タグ
+		std::string text;       //選択肢のテキスト
+		std::string targetTag;  //選んだときのジャンプ先タグ
 	};
 
 	static constexpr int MAX_SCENARIO_TYPE = 8;
@@ -64,10 +71,18 @@ private:
 
 	std::vector<DialogueData> dialogueList_;	//シナリオのデータを格納するリスト
 	std::vector<ChoiceData> choiceList_;		//選択肢のリスト
+	std::map<std::string, int> charaHandles_;	//立ち絵のハンドルを保持するマップ
+
+	int windowImg_ = -1;						//ウィンドウのハンドル
 	int currentLineIndex_ = 0;					//現在のセリフのインデックス
 	int selectCursor_ = 0;      //現在のカーソル位置
 
 	void OnReturnFromBattle(GameScene::BATTLE_RESULT result);
+
+	void LoadCharacterHandles(void);
+	void ReleaseCharacterHandles(void);
+	void CacheDialogueVisuals(DialogueData& data) const;
+	void DrawCurrentCharacter(void) const;
 
 	void UpdateMainStory(void);		//メインストーリーの更新処理
 	void UpdateSelectRoute(void);	//次に進む道を選択するための関数

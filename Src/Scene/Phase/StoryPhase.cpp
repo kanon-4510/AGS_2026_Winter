@@ -27,6 +27,7 @@ StoryPhase::StoryPhase(GameScene& gameScene)
 
 	if (gameScene_.IsStory())
 	{
+
 		//ストーリーBGM
 		SoundManager::GetInstance().Stop(SoundManager::SRC::STORY_BGM);
 
@@ -43,6 +44,10 @@ void StoryPhase::Init()
 	storyPhase_ = MAIN_STORY;
 
 	int currentWave = gameScene_.GetWaveCount(); // 現在のWave (1～5)
+	
+	LoadCharacterHandles();
+
+	windowImg_ = LoadGraph("Data/Image/UI/window.png");
 
 	//戦闘からの復帰時
 	if (gameScene_.IsReturnFromBattle())
@@ -124,20 +129,24 @@ void StoryPhase::Update()
 void StoryPhase::Draw()
 {
 	DrawString(100, 100, "Story Phase", 0xFFFFFF);
+	
+	//メッセージウィンドウの表示位置
+	DrawGraph(140, 480, windowImg_, TRUE);
+	DrawCurrentCharacter();
 
 	// 読み込み済みデータの描画テスト
 	if (currentLineIndex_ < dialogueList_.size())
 	{
 		const auto& data = dialogueList_[currentLineIndex_];
 
-		// 話者の描画
+		//名前の表示
 		if (!data.speaker.empty())
 		{
-			DrawFormatString(100, 180, 0xFFFF00, "【%s】", data.speaker.c_str());
+			DrawFormatString(200, 505, 0xFFFF00, "%s", data.speaker.c_str());
 		}
 
 		// メッセージの描画
-		DrawString(100, 210, data.message.c_str(), 0xFFFFFF);
+		DrawString(230, 580, data.message.c_str(), 0xFFFFFF);
 
 		// デバッグ用（イベントタグ表示）
 		if (!data.eventTag.empty())
@@ -214,6 +223,7 @@ bool StoryPhase::LoadScenario(SCENARIO_TYPE type)
 		if (tokens.size() >= 2) data.message = tokens[1]; // メッセージ
 		if (tokens.size() >= 3) data.eventTag = tokens[2]; // イベントタグ
 
+		CacheDialogueVisuals(data);
 		dialogueList_.push_back(data);
 	}
 
@@ -245,6 +255,77 @@ void StoryPhase::OnReturnFromBattle(GameScene::BATTLE_RESULT result)
 			currentLineIndex_ = static_cast<int>(i);
 			return;
 		}
+	}
+}
+
+void StoryPhase::LoadCharacterHandles(void)
+{
+	ReleaseCharacterHandles();
+
+	charaHandles_["ピコ"] = LoadGraph("Data/Enemy/Piko.png");
+	charaHandles_["カエル"] = LoadGraph("Data/Enemy/Frog.png");
+	charaHandles_["死神"] = LoadGraph("Data/Enemy/Reaper.png");
+	charaHandles_["スライム"] = LoadGraph("Data/Enemy/Slime.png");
+	charaHandles_["ダークナイト"] = LoadGraph("Data/Enemy/Darkknight.png");
+	charaHandles_["魔王"] = LoadGraph("Data/Image/Chara/boss.png");
+}
+
+void StoryPhase::ReleaseCharacterHandles(void)
+{
+	//立ち絵ハンドルを解放
+	for (auto& pair : charaHandles_)
+	{
+		if (pair.second != -1)
+		{
+			DeleteGraph(pair.second);
+		}
+	}
+
+	charaHandles_.clear();
+}
+
+void StoryPhase::CacheDialogueVisuals(DialogueData& data) const
+{
+	data.charaHandle = -1;
+	data.charaDrawX = 0;
+	data.charaDrawY = 0;
+
+	if (data.speaker.empty())
+	{
+		return;
+	}
+
+	//話者の立ち絵ハンドルを取得
+	auto it = charaHandles_.find(data.speaker);
+	if (it == charaHandles_.end() || it->second == -1)
+	{
+		return;
+	}
+
+	int graphW = 0;
+	int graphH = 0;
+	if (GetGraphSize(it->second, &graphW, &graphH) == 0)
+	{
+		data.charaHandle = it->second;
+		//キャラクターの表示
+		data.charaDrawX = 1280 / 2;
+		data.charaDrawY = 720 / 3;
+	}
+}
+
+void StoryPhase::DrawCurrentCharacter(void) const
+{
+	//現在のセリフインデックスが有効範囲内か確認
+	if (currentLineIndex_ < 0 || currentLineIndex_ >= static_cast<int>(dialogueList_.size()))
+	{
+		return;
+	}
+
+	//現在のセリフの立ち絵を描画
+	const DialogueData& current = dialogueList_[currentLineIndex_];
+	if (current.charaHandle != -1)
+	{
+		DrawRotaGraph(current.charaDrawX, current.charaDrawY, 0.6, 0.0, current.charaHandle, TRUE);
 	}
 }
 
