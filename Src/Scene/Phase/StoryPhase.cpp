@@ -262,6 +262,10 @@ void StoryPhase::LoadCharacterHandles(void)
 {
 	ReleaseCharacterHandles();
 
+	charaHandles_["国王"] = LoadGraph("Data/Image/NPC/King.png");
+	charaHandles_["店主"] = LoadGraph("Data/Image/NPC/Owner1.png");
+	charaHandles_["店主"] = LoadGraph("Data/Image/NPC/Owner2.png");
+	charaHandles_["店主"] = LoadGraph("Data/Image/NPC/Owner3.png");
 	charaHandles_["ピコ"] = LoadGraph("Data/Enemy/Piko.png");
 	charaHandles_["カエル"] = LoadGraph("Data/Enemy/Frog.png");
 	charaHandles_["死神"] = LoadGraph("Data/Enemy/Reaper.png");
