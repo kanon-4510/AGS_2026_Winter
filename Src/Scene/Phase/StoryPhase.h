@@ -74,6 +74,7 @@ private:
 	std::map<std::string, int> charaHandles_;	//立ち絵のハンドルを保持するマップ
 
 	int windowImg_ = -1;						//ウィンドウのハンドル
+	int bgImg_ = -1;						//背景のハンドル
 	int currentLineIndex_ = 0;					//現在のセリフのインデックス
 	int selectCursor_ = 0;      //現在のカーソル位置
 

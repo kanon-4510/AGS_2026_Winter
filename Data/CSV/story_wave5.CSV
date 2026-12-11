@@ -23,7 +23,12 @@
 ,遊びに来ましたよ～,NONE
 ,・・・,NONE
 ,返事がないので入りますね,NONE
-,以後考え中,START_BATTLE
+,って、寝てるじゃないですか,START_BATTLE
+,しょうがないっすね～,
+,,
+,,
+,,
+,,
 ,,CHECK_ENDING
 ,,
 ,主人公は逃げ出した,CHOICE_TO_RIGHT

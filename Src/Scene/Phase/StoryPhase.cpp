@@ -47,6 +47,7 @@ void StoryPhase::Init()
 	
 	LoadCharacterHandles();
 
+	bgImg_ = LoadGraph("Data/Image/Game/Road.png");
 	windowImg_ = LoadGraph("Data/Image/UI/window.png");
 
 	//戦闘からの復帰時
@@ -130,6 +131,9 @@ void StoryPhase::Draw()
 {
 	DrawString(100, 100, "Story Phase", 0xFFFFFF);
 	
+	//背景の表示位置
+	DrawGraph(0, 0, bgImg_, TRUE);
+
 	//メッセージウィンドウの表示位置
 	DrawGraph(140, 480, windowImg_, TRUE);
 	DrawCurrentCharacter();
