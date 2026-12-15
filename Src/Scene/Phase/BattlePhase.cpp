@@ -584,7 +584,7 @@ void BattlePhase::ProcessAttackGaugeInput(void)
 		}
 		else
 		{
-			// ボタンが押されていない間はバーを進める
+			//ボタンが押されていない間はバーを進める
 			float deltaTime = 1.0f / 60.0f;
 			actionGauge_.Update(deltaTime);
 			
@@ -620,17 +620,17 @@ void BattlePhase::ProcessAttackMessageWait(void)
 			return;
 		}
 
-		// 次回のためにステップを最初（バー移動）にリセット
+		//次回のためにステップを最初（バー移動）にリセット
 		attackStep_ = AttackStep::MOVING_GAUGE;
 
-		// ターンを回して敵のターンへ移行
+		//ターンを回して敵のターンへ移行
 		battleTurnCnt_++;
 		actionGauge_.Start(enemy_->GetGaugeGoodWidth(), enemy_->GetGaugeGreatWidth(), enemy_->GetGaugePerfectWidth());
 		battlePhase_ = ENEMY_TURN;
 	}
 }
 
-// 話すコマンドの処理
+//話すコマンドの処理
 void BattlePhase::ProcessTalkExecution(void)
 {
 	//敵のHPが満タンの状態で話すと説得成功回数が増える
@@ -659,7 +659,7 @@ void BattlePhase::ProcessTalkExecution(void)
 		currentMessage_ = "相手は警戒して話を聞いてくれない……！";
 	}
 
-	// 次のステップ（セリフ確認待ち）へ移行
+	//次のステップ（セリフ確認待ち）へ移行
 	talkStep_ = TalkStep::WAIT_FOR_MESSAGE;
 }
 
