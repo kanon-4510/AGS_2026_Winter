@@ -193,7 +193,7 @@ void Enemy::Draw()
 
 		if (animationTime_ < ANIMATION_MOVE_TIME)
 		{
-			// 元の位置から上
+			//元の位置から上
 			float rate =animationTime_ / ANIMATION_MOVE_TIME;
 
 			moveY =static_cast<int>(-ANIMATION_MOVE_DISTANCE * rate);
