@@ -275,7 +275,7 @@ void StoryPhase::LoadCharacterHandles(void)
 	charaHandles_["死神"] = LoadGraph("Data/Enemy/Reaper.png");
 	charaHandles_["スライム"] = LoadGraph("Data/Enemy/Slime.png");
 	charaHandles_["ダークナイト"] = LoadGraph("Data/Enemy/Darkknight.png");
-	charaHandles_["魔王"] = LoadGraph("Data/Image/Chara/boss.png");
+	charaHandles_["魔王"] = LoadGraph("Data/Enemy/Devil.png");
 }
 
 void StoryPhase::ReleaseCharacterHandles(void)
