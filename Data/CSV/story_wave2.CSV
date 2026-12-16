@@ -37,14 +37,14 @@
 ,,CHECK_BRANCH
 ,,
 ,ダンジョンを出てピコと合流した,BRANCH_ATTACK
-ピコ,マスター！一人で大丈夫でしたか？,BRANCH_ATTACK
+ピコ,マスター！1人で大丈夫でしたか？,BRANCH_ATTACK
 ピコ,僕がいなくて寂しくなかったですか？僕は寂しかったですよ,BRANCH_ATTACK
 ,ダンジョンを攻略して気が緩んだのか、その場で話し込んでしまった,BRANCH_ATTACK
 ,,SKIP_TEXT
 ,,
 死神,改めて、ようこそお越しくださいました,BRANCH_TALK
 死神,2人で来ると思っていたのですが、１人で来るとは意外でしたね,BRANCH_TALK
-死神,一人で来るように仕向けたのは死神の方じゃないのか？,BRANCH_TALK
+死神,1人で来るように仕向けたのは死神の方じゃないのか？,BRANCH_TALK
 死神,私はそんなことをしていませんよ,BRANCH_TALK
 死神,私たちの中に結界を張れる者はいませんからね,BRANCH_TALK
 主人公,でも、ピコは入れなかったぞ,BRANCH_TALK
